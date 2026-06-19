@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Canopy — Data Room</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:   #003A82;
+      --blue:   #1A5EA8;
+      --blue-lt:#EBF2FA;
+      --gray:   #F7F7F7;
+      --border: #D8E2EF;
+      --text:   #1A1A2E;
+      --muted:  #6B7280;
+      --white:  #FFFFFF;
+      --green:  #00703C;
+      --red:    #9C0006;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--gray);
+      min-height: 100vh;
+    }
+
+    /* ── TOPBAR ─────────────────────────────────────────────── */
+    .topbar {
+      background: var(--navy);
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .topbar-logo {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--white);
+    }
+    .topbar-sep {
+      width: 1px;
+      height: 20px;
+      background: rgba(255,255,255,0.25);
+    }
+    .topbar-deal {
+      font-size: 13px;
+      color: rgba(255,255,255,0.65);
+      font-weight: 400;
+    }
+    .topbar-badge {
+      font-size: 11px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.5);
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 2px 8px;
+      border-radius: 3px;
+      letter-spacing: 0.05em;
+    }
+
+    /* ── LAYOUT ─────────────────────────────────────────────── */
+    .layout {
+      display: flex;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 24px;
+      gap: 24px;
+    }
+
+    /* ── SIDEBAR ────────────────────────────────────────────── */
+    .sidebar {
+      width: 220px;
+      flex-shrink: 0;
+    }
+    .sidebar-section {
+      margin-bottom: 24px;
+    }
+    .sidebar-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      text-transform: uppercase;
+      padding: 0 12px;
+      margin-bottom: 6px;
+    }
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text);
+      font-weight: 400;
+      transition: background 0.12s;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+    }
+    .sidebar-item:hover { background: var(--border); }
+    .sidebar-item.active {
+      background: var(--blue-lt);
+      color: var(--navy);
+      font-weight: 500;
+    }
+    .sidebar-item .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+    .sidebar-item.active .dot { background: var(--navy); }
+    .sidebar-count {
+      margin-left: auto;
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--border);
+      padding: 1px 6px;
+      border-radius: 10px;
+    }
+    .sidebar-item.active .sidebar-count {
+      background: rgba(0,58,130,0.12);
+      color: var(--navy);
+    }
+
+    /* ── MAIN ───────────────────────────────────────────────── */
+    .main { flex: 1; min-width: 0; }
+
+    .main-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .main-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+    .main-subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .main-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* ── UPLOAD ZONE ────────────────────────────────────────── */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      background: var(--white);
+      padding: 28px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      margin-bottom: 20px;
+    }
+    .upload-zone:hover, .upload-zone.drag-over {
+      border-color: var(--navy);
+      background: var(--blue-lt);
+    }
+    .upload-zone input { display: none; }
+    .upload-icon {
+      width: 36px;
+      height: 36px;
+      margin: 0 auto 10px;
+      color: var(--muted);
+    }
+    .upload-text {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .upload-text strong { color: var(--navy); font-weight: 500; }
+    .upload-hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* ── TABLE ──────────────────────────────────────────────── */
+    .table-wrap {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .table-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--white);
+    }
+    .table-toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .search-input {
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 5px 10px;
+      font-size: 13px;
+      font-family: 'Inter', sans-serif;
+      color: var(--text);
+      width: 220px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--navy); }
+    .filter-select {
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 5px 10px;
+      font-size: 13px;
+      font-family: 'Inter', sans-serif;
+      color: var(--text);
+      outline: none;
+      background: var(--white);
+    }
+    .doc-count {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    thead th {
+      padding: 9px 16px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+      background: var(--gray);
+      white-space: nowrap;
+    }
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.1s;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--gray); }
+    tbody td {
+      padding: 11px 16px;
+      font-size: 13px;
+      vertical-align: middle;
+    }
+
+    .file-name-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .file-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      flex-shrink: 0;
+      letter-spacing: 0;
+    }
+    .file-icon.pdf  { background: #FDECEA; color: #C62828; }
+    .file-icon.docx { background: #E3F2FD; color: #1565C0; }
+    .file-icon.xlsx { background: #E8F5E9; color: #2E7D32; }
+    .file-icon.pptx { background: #FFF3E0; color: #E65100; }
+    .file-icon.other{ background: var(--gray); color: var(--muted); }
+
+    .file-name {
+      font-weight: 500;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .file-name:hover { color: var(--navy); text-decoration: underline; }
+    .file-desc {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 500;
+      padding: 2px 7px;
+      border-radius: 3px;
+      background: var(--blue-lt);
+      color: var(--navy);
+      letter-spacing: 0.03em;
+    }
+
+    .btn-dl {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      color: var(--navy);
+      background: var(--blue-lt);
+      border: none;
+      border-radius: 4px;
+      padding: 5px 10px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.12s;
+    }
+    .btn-dl:hover { background: #d0e4f6; }
+
+    .muted { color: var(--muted); }
+
+    /* ── EMPTY STATE ────────────────────────────────────────── */
+    .empty-state {
+      padding: 48px 24px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .empty-state p { margin-top: 8px; font-size: 13px; }
+
+    /* ── FOOTER NOTE ────────────────────────────────────────── */
+    .footer-note {
+      margin-top: 20px;
+      padding: 12px 16px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--navy);
+      border-radius: 5px;
+      font-size: 12px;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    /* ── TOAST ──────────────────────────────────────────────── */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--navy);
+      color: var(--white);
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      display: none;
+      z-index: 999;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    }
+    .toast.show { display: block; }
+
+    /* ── RESPONSIVE ─────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .layout { padding: 16px; }
+      .topbar { padding: 0 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="topbar-logo">AQVA</div>
+    <div class="topbar-sep"></div>
+    <div class="topbar-deal">Project Canopy — Data Room</div>
+  </div>
+  <div class="topbar-badge">CONFIDENCIAL</div>
+</div>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Categorias</div>
+      <button class="sidebar-item active" onclick="filterCat('all')">
+        <span class="dot"></span>
+        Todos os documentos
+        <span class="sidebar-count" id="count-all">0</span>
+      </button>
+      <button class="sidebar-item" onclick="filterCat('estrutura')">
+        <span class="dot"></span>
+        Estrutura do Deal
+        <span class="sidebar-count" id="count-estrutura">0</span>
+      </button>
+      <button class="sidebar-item" onclick="filterCat('financeiro')">
+        <span class="dot"></span>
+        Financeiro
+        <span class="sidebar-count" id="count-financeiro">0</span>
+      </button>
+      <button class="sidebar-item" onclick="filterCat('legal')">
+        <span class="dot"></span>
+        Legal
+        <span class="sidebar-count" id="count-legal">0</span>
+      </button>
+      <button class="sidebar-item" onclick="filterCat('operacional')">
+        <span class="dot"></span>
+        Operacional
+        <span class="sidebar-count" id="count-operacional">0</span>
+      </button>
+      <button class="sidebar-item" onclick="filterCat('outro')">
+        <span class="dot"></span>
+        Outro
+        <span class="sidebar-count" id="count-outro">0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="main-header">
+      <div>
+        <div class="main-title">Documentos</div>
+        <div class="main-subtitle">GP-Led Continuation Vehicle — GranCoffee + Vincula</div>
+      </div>
+    </div>
+
+    <!-- UPLOAD ZONE -->
+    <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+      <input type="file" id="fileInput" multiple accept=".pdf,.docx,.xlsx,.pptx,.doc,.xls,.ppt,.txt,.zip" />
+      <svg class="upload-icon" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+      </svg>
+      <div class="upload-text"><strong>Clique para carregar</strong> ou arraste arquivos aqui</div>
+      <div class="upload-hint">PDF, Word, Excel, PowerPoint</div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <div class="table-toolbar-left">
+          <input class="search-input" type="text" id="searchInput" placeholder="Buscar documento..." oninput="renderTable()" />
+          <select class="filter-select" id="sortSelect" onchange="renderTable()">
+            <option value="date-desc">Mais recente</option>
+            <option value="date-asc">Mais antigo</option>
+            <option value="name">Nome A–Z</option>
+            <option value="size">Tamanho</option>
+          </select>
+        </div>
+        <div class="doc-count" id="docCount">0 documentos</div>
+      </div>
+
+      <table id="docTable">
+        <thead>
+          <tr>
+            <th style="width:40%">Documento</th>
+            <th style="width:15%">Categoria</th>
+            <th style="width:12%">Tipo</th>
+            <th style="width:12%">Tamanho</th>
+            <th style="width:13%">Adicionado</th>
+            <th style="width:8%"></th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+        </tbody>
+      </table>
+
+      <div class="empty-state" id="emptyState">
+        <svg width="40" height="40" fill="none" stroke="#D1D5DB" stroke-width="1.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+        </svg>
+        <p>Nenhum documento ainda. Carregue o primeiro arquivo acima.</p>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      Os documentos são armazenados exclusivamente no repositório GitHub deste projeto. Esta página não transmite dados a servidores externos. Acesso restrito a pessoas autorizadas.
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── STATE ────────────────────────────────────────────────────
+  let docs = JSON.parse(localStorage.getItem('canopy_docs') || '[]');
+  let currentCat = 'all';
+
+  // ── CATEGORY DETECTION ───────────────────────────────────────
+  const catKeywords = {
+    estrutura: ['term sheet','term_sheet','structure','estrutura','waterfall','lpa','spv','fip','continuation','canopy'],
+    financeiro: ['financial','financeiro','model','modelo','ebitda','budget','performance','p&l','balance','revenue','receita','fy2','fy25','fy26'],
+    legal:      ['legal','agreement','contrato','nda','disclosure','lpac','waiver','compliance','regulatory'],
+    operacional:['operational','operacional','update','management','patria','spectra','grancoffee','vincula','investimentos'],
+  };
+
+  function detectCat(name) {
+    const lower = name.toLowerCase();
+    for (const [cat, kws] of Object.entries(catKeywords)) {
+      if (kws.some(kw => lower.includes(kw))) return cat;
+    }
+    return 'outro';
+  }
+
+  // ── FILE UTILS ───────────────────────────────────────────────
+  function ext(name) {
+    return (name.split('.').pop() || '').toLowerCase();
+  }
+  function iconClass(name) {
+    const e = ext(name);
+    if (['pdf'].includes(e)) return 'pdf';
+    if (['doc','docx'].includes(e)) return 'docx';
+    if (['xls','xlsx','csv'].includes(e)) return 'xlsx';
+    if (['ppt','pptx'].includes(e)) return 'pptx';
+    return 'other';
+  }
+  function extLabel(name) {
+    return ext(name).toUpperCase() || 'FILE';
+  }
+  function fmtSize(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024*1024) return (bytes/1024).toFixed(0) + ' KB';
+    return (bytes/(1024*1024)).toFixed(1) + ' MB';
+  }
+  function fmtDate(ts) {
+    return new Date(ts).toLocaleDateString('pt-BR', { day:'2-digit', month:'short', year:'numeric' });
+  }
+  function catLabel(cat) {
+    return { estrutura:'Estrutura', financeiro:'Financeiro', legal:'Legal', operacional:'Operacional', outro:'Outro' }[cat] || cat;
+  }
+
+  // ── UPLOAD ───────────────────────────────────────────────────
+  document.getElementById('fileInput').addEventListener('change', function(e) {
+    handleFiles(Array.from(e.target.files));
+    this.value = '';
+  });
+
+  const zone = document.getElementById('uploadZone');
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('drag-over');
+    handleFiles(Array.from(e.dataTransfer.files));
+  });
+
+  function handleFiles(files) {
+    let added = 0;
+    files.forEach(file => {
+      // Check if already exists
+      if (docs.find(d => d.name === file.name && d.size === file.size)) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        docs.unshift({
+          id: Date.now() + Math.random(),
+          name: file.name,
+          size: file.size,
+          type: file.type,
+          cat: detectCat(file.name),
+          date: Date.now(),
+          dataUrl: ev.target.result,
+        });
+        save();
+        renderTable();
+        updateCounts();
+      };
+      reader.readAsDataURL(file);
+      added++;
+    });
+    if (added > 0) showToast(`${added} arquivo(s) adicionado(s)`);
+  }
+
+  // ── SAVE / LOAD ──────────────────────────────────────────────
+  function save() {
+    try { localStorage.setItem('canopy_docs', JSON.stringify(docs)); } catch(e) {}
+  }
+
+  // ── FILTER / SORT / RENDER ───────────────────────────────────
+  function filterCat(cat) {
+    currentCat = cat;
+    document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+    renderTable();
+  }
+
+  function renderTable() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const sort   = document.getElementById('sortSelect').value;
+
+    let filtered = docs.filter(d => {
+      const matchCat  = currentCat === 'all' || d.cat === currentCat;
+      const matchSearch = !search || d.name.toLowerCase().includes(search);
+      return matchCat && matchSearch;
+    });
+
+    filtered.sort((a, b) => {
+      if (sort === 'date-desc') return b.date - a.date;
+      if (sort === 'date-asc')  return a.date - b.date;
+      if (sort === 'name')      return a.name.localeCompare(b.name);
+      if (sort === 'size')      return b.size - a.size;
+    });
+
+    const tbody = document.getElementById('tableBody');
+    const empty = document.getElementById('emptyState');
+    const countEl = document.getElementById('docCount');
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = '';
+      empty.style.display = 'block';
+      countEl.textContent = '0 documentos';
+    } else {
+      empty.style.display = 'none';
+      countEl.textContent = `${filtered.length} documento${filtered.length !== 1 ? 's' : ''}`;
+      tbody.innerHTML = filtered.map(d => `
+        <tr>
+          <td>
+            <div class="file-name-cell">
+              <div class="file-icon ${iconClass(d.name)}">${extLabel(d.name)}</div>
+              <div>
+                <a class="file-name" href="${d.dataUrl}" download="${d.name}">${d.name}</a>
+              </div>
+            </div>
+          </td>
+          <td><span class="tag">${catLabel(d.cat)}</span></td>
+          <td class="muted">${extLabel(d.name)}</td>
+          <td class="muted">${fmtSize(d.size)}</td>
+          <td class="muted">${fmtDate(d.date)}</td>
+          <td>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <a class="btn-dl" href="${d.dataUrl}" download="${d.name}">
+                <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+                Baixar
+              </a>
+              <button onclick="deleteDoc('${d.id}')" title="Remover" style="border:none;background:none;cursor:pointer;color:#9CA3AF;font-size:16px;line-height:1;padding:2px 4px;" onmouseover="this.style.color='#C62828'" onmouseout="this.style.color='#9CA3AF'">×</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    updateCounts();
+  }
+
+  function updateCounts() {
+    const cats = ['all','estrutura','financeiro','legal','operacional','outro'];
+    cats.forEach(cat => {
+      const el = document.getElementById(`count-${cat}`);
+      if (!el) return;
+      el.textContent = cat === 'all' ? docs.length : docs.filter(d => d.cat === cat).length;
+    });
+  }
+
+  function deleteDoc(id) {
+    docs = docs.filter(d => String(d.id) !== String(id));
+    save();
+    renderTable();
+    showToast('Documento removido');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  // ── INIT ─────────────────────────────────────────────────────
+  renderTable();
+  updateCounts();
+</script>
+</body>
+</html>
